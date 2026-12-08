@@ -215,8 +215,9 @@ test.describe('Error enhancer', () => {
     const msg = await page.evaluate(() => {
       return window.__STREMIO_ERROR_ENHANCER__({ message: 'MEDIA_ERR_SRC_NOT_SUPPORTED', code: 4 });
     });
-    expect(msg).toContain('not supported');
-    expect(msg).toContain('streaming server');
+    expect(msg).toContain('unsupported format');
+    expect(msg).toContain('stream could not be loaded');
+    expect(msg).toContain('Playback Diagnostics');
   });
 
   test('enhancer returns friendly message for decode error', async ({ page }) => {

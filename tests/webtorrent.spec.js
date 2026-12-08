@@ -12,7 +12,7 @@
 const { test, expect } = require('@playwright/test');
 const { readFileSync } = require('fs');
 const { join } = require('path');
-const { bootApp, installFakeNative, installFakeVideoFactory } = require('./helpers');
+const { bootApp, installFakeNative, installFakeVideoFactory, installFakeVidaa } = require('./helpers');
 
 const read = (rel) => readFileSync(join(__dirname, '..', rel), 'utf8');
 
@@ -70,6 +70,7 @@ test('tracker list + stall window are exposed via __getWebTorrentStatus (interfa
 });
 
 test('auto-native never hands /webtorrent/ stream URLs to the native player (behavioral)', async ({ page }) => {
+  await installFakeVidaa(page, { osVersion: '7.0' });
   await installFakeNative(page);
   await installFakeVideoFactory(page);
   await bootApp(page, {
