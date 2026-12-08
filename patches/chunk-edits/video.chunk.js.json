@@ -1,0 +1,67 @@
+{
+  "chunk": "video.chunk.js",
+  "description": "Surgical edits turning the pristine Theater 1.10.0 video.chunk.js into the VIDAA build. Re-anchored from the 1.9.2 baseline (8775223 + fork mods) onto the 1.10.0 minified output. 1.10.0 absorbed the old dead 1477.chunk.js player engine into this chunk.",
+  "ops": [
+    {
+      "note": "Engine 'load' event: skip re-initializing when the stream URL did not change (fork mod from 1.9.2 — the vanilla dead check (C=t.stream)!==t.stream never fired, so repeated loads re-buffered).",
+      "find": "if((C=t.stream)!==t.stream)return;U(\"buffering\")",
+      "replace": "var _prevStream=C;C=t.stream;if(_prevStream&&_prevStream.url===C.url)return;U(\"buffering\")"
+    },
+    {
+      "note": "forceTranscoding now also honors the window.__FORCE_TRANSCODE__ flag set by the Blue remote key / patch layer, and skips server canPlayStream probing for direct .m3u8 HLS playlists (upstream ananjaser1211/stremio-hisense-tvos@d7b90be).",
+      "find": "});return(n.forceTranscoding?Promise.resolve(!1):t.canPlayStream({url:r},f)).catch(",
+      "replace": "});var _vft=!!(n.forceTranscoding||window.__FORCE_TRANSCODE__);return(_vft?(window.__FORCE_TRANSCODE__=!1,Promise.resolve(!1)):\"string\"==typeof r&&/\\.m3u8(?:$|[?#])/i.test(r)?Promise.resolve(!0):t.canPlayStream({url:r},f)).catch("
+    },
+    {
+      "note": "Propagates the forced-transcode decision into the server URL params (reads _vft declared by the previous op; this site is a .then closure inside the same function).",
+      "find": "l=new URLSearchParams([[\"mediaURL\",r]]);return n.forceTranscoding&&l.set(\"forceTranscoding\",\"1\"),",
+      "replace": "l=new URLSearchParams([[\"mediaURL\",r]]);return _vft&&l.set(\"forceTranscoding\",\"1\"),"
+    },
+    {
+      "note": "Server /tracks/ listing (module 2152): use the app-configured server URL (kernel/server-url.js) instead of hardcoded 127.0.0.1, with a 10s abort timeout (fork mod from 1.9.2 module 4775 — vanilla hangs forever when no local service exists).",
+      "find": "e.exports=function(e,t){fetch(\"http://127.0.0.1:11470/tracks/\"+encodeURIComponent(e)).then((function(e){return e.json()})).then((function(e){var r=e.filter((function(e){return\"audio\"===(e||{}).type})),n=e.filter((function(e){return\"text\"===(e||{}).type}));t({audio:r,subs:n})})).catch((function(e){console.error(e),t(!1)}))}",
+      "replace": "e.exports=function(e,t){var _ctrl=\"undefined\"!=typeof AbortController?new AbortController:null,_timer=setTimeout((function(){_ctrl&&_ctrl.abort()}),1e4);fetch((window.__STREMIO_SERVER_URL__||\"http://127.0.0.1:11470\")+\"/tracks/\"+encodeURIComponent(e),_ctrl?{signal:_ctrl.signal}:{}).then((function(e){return e.json()})).then((function(e){clearTimeout(_timer);var r=e.filter((function(e){return\"audio\"===(e||{}).type})),n=e.filter((function(e){return\"text\"===(e||{}).type}));t({audio:r,subs:n})})).catch((function(e){clearTimeout(_timer);console.error(\"[tracks] fetch failed:\",e),t(!1)}))}"
+    },
+    {
+      "note": "HTML5 engine canPlayStream: probe even when behaviorHints.notWebReady is set (fork mod from 1.9.2 — with a streaming server those streams are playable via transcode, so refusing to probe breaks server-assisted playback).",
+      "find": "d.canPlayStream=function(e){return!e||e.behaviorHints&&e.behaviorHints.notWebReady?Promise.resolve(!1):u(e)",
+      "replace": "d.canPlayStream=function(e){return!e?Promise.resolve(!1):u(e)"
+    },
+    {
+      "note": "VidaaVideo (still in upstream stremio-video master): the handler was assigned to `canplaythrough`, a plain property no event ever calls, instead of `oncanplaythrough` — so the buffering state was not refreshed when the element reported it can play through.",
+      "find": "r.oncanplay=function(){m(\"buffering\")},r.canplaythrough=function(){m(\"buffering\")}",
+      "replace": "r.oncanplay=function(){m(\"buffering\")},r.oncanplaythrough=function(){m(\"buffering\")}"
+    },
+    {
+      "note": "VidaaVideo destroy: clear the handler under its real name (pairs with the op above).",
+      "find": "r.oncanplay=null,r.canplaythrough=null,r.onloadeddata=null",
+      "replace": "r.oncanplay=null,r.oncanplaythrough=null,r.canplaythrough=null,r.onloadeddata=null"
+    },
+    {
+      "note": "VidaaVideo unload (still in upstream stremio-video master): `load` guards `r.audioTracks` (it is missing on browsers without the AudioTrack API) but `unload` did not, so leaving the player threw there and skipped the rest of the unload (src removal, state reset). Guard both track lists.",
+      "find": "case\"unload\":r.textTracks.onaddtrack=null,r.audioTracks.onaddtrack=null,c=null",
+      "replace": "case\"unload\":r.textTracks&&(r.textTracks.onaddtrack=null),r.audioTracks&&(r.audioTracks.onaddtrack=null),c=null"
+    },
+    {
+      "note": "HTML subtitles: read the subtitle file as bytes and decode it in the patch layer (patches/head/subtitles/text-decode.js) — response.text() always decodes UTF-8, so legacy-encoded files (Windows-1251, GBK, …) showed as replacement characters. The track's language picks the legacy encoding. Local (buffer) tracks take the same path. Falls back to the upstream behaviour when the patch is absent.",
+      "find": "var r=t?e.fallbackUrl:e.url;if(\"string\"==typeof r)return fetch(r).then((function(e){if(e.ok)return e.text();throw new Error(e.status+\" (\"+e.statusText+\")\")}));if(e.buffer instanceof ArrayBuffer)try{const t=new Uint8Array(e.buffer),r=(new TextDecoder).decode(t);return Promise.resolve(r)}",
+      "replace": "var r=t?e.fallbackUrl:e.url,_vl=e.lang,_vd=window.__vidaaDecodeSubtitle;if(\"string\"==typeof r)return fetch(r).then((function(e){if(e.ok)return _vd?e.arrayBuffer().then((function(e){return _vd(e,_vl)})):e.text();throw new Error(e.status+\" (\"+e.statusText+\")\")}));if(e.buffer instanceof ArrayBuffer)try{const t=new Uint8Array(e.buffer),r=_vd?_vd(t,_vl):(new TextDecoder).decode(t);return Promise.resolve(r)}"
+    },
+    {
+      "note": "HTML subtitles: strip ASS/SSA override tags ({\\an8}, {\\i1}, …) from the converted text before it is parsed into cues; they were shown as literal text.",
+      "find": ".then((function(e){return c.convert(e)})).then((function(e){return l.parse(e)}))",
+      "replace": ".then((function(e){return c.convert(e)})).then((function(e){return l.parse(window.__vidaaCleanSubtitleText?window.__vidaaCleanSubtitleText(e):e)}))"
+    },
+    {
+      "note": "HTML subtitles: the cue container was emptied and rebuilt on every time update (several times a second), which makes the text flicker on a slow TV. Build the cues first and leave the DOM alone when neither the visible cues nor the style settings changed.",
+      "find": "function I(){for(;h.hasChildNodes();)h.removeChild(h.lastChild);null!==g&&null!==f.time&&isFinite(f.time)&&(h.style.bottom=E+\"%\",h.style.opacity=L,u.render(g,f.time-T).forEach((function(e){",
+      "replace": "function I(){window.__vidaaSubState={cues:g,delay:T,time:f.time};var _vn=null!==g&&null!==f.time&&isFinite(f.time)?u.render(g,f.time-T):null,_vs=null===_vn?\"\":_vn.map((function(e){return e.innerHTML})).join(\"\\u0001\")+\"\\u0002\"+[b,E,S,A,k,L,window.screen720p].join(\"|\");if(h.__vidaaCueSig===_vs)return;for(h.__vidaaCueSig=_vs;h.hasChildNodes();)h.removeChild(h.lastChild);null!==_vn&&(h.style.bottom=E+\"%\",h.style.opacity=L,_vn.forEach((function(e){"
+    },
+    {
+      "note": "HTML subtitles: a subtitle listed on the stream itself (stream.subtitles) needs string id, lang and label or the engine silently drops it, and addons often send only url and lang. Default the missing fields so the track is offered.",
+      "find": "Object.assign({},e,{origin:\"EXCLUSIVE\",exclusive:!0,embedded:!1})",
+      "replace": "Object.assign({},e,{id:\"string\"==typeof e.id?e.id:String(e.url),lang:\"string\"==typeof e.lang?e.lang:\"unknown\",label:\"string\"==typeof e.label?e.label:\"string\"==typeof e.lang?e.lang:\"Subtitles\",origin:\"EXCLUSIVE\",exclusive:!0,embedded:!1})"
+    }
+  ],
+  "fixTrailingNewline": "ensure"
+}

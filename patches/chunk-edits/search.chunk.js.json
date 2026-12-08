@@ -1,0 +1,17 @@
+{
+  "chunk": "search.chunk.js",
+  "description": "Surgical edits to the pristine Theater 1.10.0 search.chunk.js. The 1.9.2-era 100 ms input poll (which applied every typed character as the query at once — issue #38) is gone: the shared TextField's keyboard-fix owner (patches/head/platform/keyboard-fix.js) now delivers the value.",
+  "ops": [
+    {
+      "note": "Query setter: honour the TextField owner's `replace` hint so one typing session on the TV keyboard keeps ONE history entry (the 2nd+ apply in a focus session replaces it) instead of one per pause. Explicit submits of a new session still push, as upstream.",
+      "find": "P=e=>{g({query:e})}",
+      "replace": "P=(e,n)=>{g({query:e},!!n)}"
+    },
+    {
+      "note": "Focus guard (issue #38): result rows must not auto-focus while the search field holds text the user is typing — that blurred the <input> and closed the TV keyboard after one character. window.__vidaaKeepTypingFocus (keyboard-fix.js) is true only while the focused field has user-typed text; returning to search with a query (field merely auto-focused) still lands on the results as upstream.",
+      "find": "get autoFocus(){return p()===n}",
+      "replace": "get autoFocus(){return p()===n&&!(window.__vidaaKeepTypingFocus&&window.__vidaaKeepTypingFocus())}"
+    }
+  ],
+  "fixTrailingNewline": "ensure"
+}

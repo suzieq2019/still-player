@@ -1,0 +1,31 @@
+{
+  "name": "stremio-vidaa-tv",
+  "version": "1.0.0",
+  "siteVersion": 10,
+  "description": "VIDAA TV-adapted build of Stremio Web v5 for Hisense smart TVs and projectors",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:src": "node scripts/build.mjs --from-src",
+    "deconstruct": "node scripts/deconstruct-theater.mjs",
+    "test": "playwright test",
+    "sync-trackers": "node scripts/sync-trackers.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NoobyGains/stremio-vidaa-tv.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-2.0-only",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/NoobyGains/stremio-vidaa-tv/issues"
+  },
+  "homepage": "https://github.com/NoobyGains/stremio-vidaa-tv#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.64.0",
+    "esbuild": "^0.28.2",
+    "serve": "^14.2.6"
+  }
+}
