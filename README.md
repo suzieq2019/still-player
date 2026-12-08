@@ -308,3 +308,18 @@ We never ship placebo toggles or unverified claims:
 - **[Empi9245/Sidee](https://github.com/Empi9245/Sidee)** — PIN-paired VIDAA launcher installer
 - **Fork authors** whose fixes were taken back into this build: [Jhinnz4](https://github.com/Jhinnz4) (D-pad navigation), [nova1O1](https://github.com/nova1O1) (video fit), [k3kosz](https://github.com/k3kosz) (VIDAA U5 viewport), [caladodani](https://github.com/caladodani) (self-hosting hardening), [yashiels](https://github.com/yashiels) and [strike-zero](https://github.com/strike-zero) (core 0.57.0 for Chromium 88)
 - Licensed under [GPLv2](LICENSE). Unofficial community-maintained project; not affiliated with Smart Code OOD / Stremio.
+
+## still - Toshiba Vestel adaptation
+
+Personal compatibility adaptation of:
+https://github.com/NoobyGains/stremio-vidaa-tv
+
+Credit to NoobyGains and the upstream Stremio developers.
+
+Modifications include direct playback routing,
+Vestel compatibility and improved playback diagnostics.
+
+This is an unofficial adaptation and is not affiliated
+with Stremio or the original developer.
+
+Original licence and copyright notices are retained.
