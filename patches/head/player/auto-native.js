@@ -31,7 +31,10 @@
     function modeAll() { return RT.store.getBool(LS_KEY_ALL, false); }
     function modeMkvOnly() { return RT.store.getBool(LS_KEY_MKV, false); }
 
-    function hasNative() { return !!window.__hasNativePlayer && window.__hasNativePlayer(); }
+    // The omi_platform bridge can exist on non-VIDAA (e.g. Vestel/TiVo) firmware, where
+    // the handoff is meaningless. Automatic handoff therefore also requires a real
+    // VIDAA device (kernel/device.js sets __VIDAA_DEVICE__ via Hisense_GetOSVersion).
+    function hasNative() { return !!window.__VIDAA_DEVICE__ && !!window.__hasNativePlayer && window.__hasNativePlayer(); }
 
     function isMkvUrl(url) {
         if (!url) return false;

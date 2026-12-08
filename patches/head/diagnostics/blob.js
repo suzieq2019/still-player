@@ -253,6 +253,7 @@
             streamInfo: window.__STREAM_INFO__ || null,
             vidaaCaps: window.__VIDAA_CAPS__ || null,
             vidaaState: window.__VIDAA_STATE__ || null,
+            directPlay: (function() { try { return window.__directPlay ? window.__directPlay.snapshot() : null; } catch (e) { return { error: String(e && e.message || e) }; } })(),
             video: video ? {
                 currentSrc: video.currentSrc || video.src || null,
                 currentSrcHost: safeRead(function() { return new URL(video.currentSrc || video.src).host; }, null),

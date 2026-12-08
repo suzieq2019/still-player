@@ -45,6 +45,8 @@
     // the old graph down first (one MediaElementSource per element, ever).
     function ensure(video) {
         if (!video) return null;
+        // Cross-origin media fetched without CORS would be silenced by the graph.
+        if (window.__directPlay && window.__directPlay.audioTapBlocked && window.__directPlay.audioTapBlocked(video)) return null;
         if (ctx && source && attachedVideo === video && video.isConnected) {
             resumeAudio();
             return { ctx: ctx, source: source };

@@ -61,6 +61,11 @@
       "note": "HTML subtitles: a subtitle listed on the stream itself (stream.subtitles) needs string id, lang and label or the engine silently drops it, and addons often send only url and lang. Default the missing fields so the track is offered.",
       "find": "Object.assign({},e,{origin:\"EXCLUSIVE\",exclusive:!0,embedded:!1})",
       "replace": "Object.assign({},e,{id:\"string\"==typeof e.id?e.id:String(e.url),lang:\"string\"==typeof e.lang?e.lang:\"unknown\",label:\"string\"==typeof e.label?e.label:\"string\"==typeof e.lang?e.lang:\"Subtitles\",origin:\"EXCLUSIVE\",exclusive:!0,embedded:!1})"
+    },
+    {
+      "note": "Direct-first: before the server canPlayStream probe, ask window.__directPlay.decide(). It answers true (play the plain http(s) URL directly) only when the streaming server is unreachable; null keeps upstream behaviour. Without this, a failed cross-origin HEAD probe (CORS) made canPlayStream false and the URL was rewritten to <server>/hlsv2/... even with the server offline.",
+      "find": ":t.canPlayStream({url:r},f)).catch(",
+      "replace": ":(window.__directPlay?window.__directPlay.decide(r,n,f):Promise.resolve(null)).then(function(_d){return null!==_d?_d:t.canPlayStream({url:r},f)})).catch("
     }
   ],
   "fixTrailingNewline": "ensure"
